@@ -36,8 +36,10 @@ next-env.d.ts
 /screenshots/
 dev.log
 
-# claude code local settings — not part of the portfolio
+# editor / IDE / local tooling
 .claude/
+.vscode/
+.idea/
 
 # original PNG sources at the repo root — the optimized JPGs in
 # /public/images/ are what's actually served. Remove this rule if

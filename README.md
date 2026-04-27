@@ -1,125 +1,149 @@
-# Adarsh H Pillai — Portfolio
+# Liquid-Glass Portfolio Template
 
-Single-page Next.js portfolio. **Engineered Glass** aesthetic — Apple-style liquid glass UI on a calm, warm dark background.
+A single-page Next.js portfolio with an Apple-style **engineered glass** UI. Built for showcasing projects — not a resume clone. Calm warm dark backdrop, two static deep-teal orbs, image-forward 3D card stack, heavy-glass project detail modal, slim glass nav and footer.
 
-Tech: Next.js 14 (App Router) · TypeScript · Tailwind CSS · framer-motion · lucide-react.
+If you want to use this as a starting point for your own portfolio, this guide walks you through it.
 
 ---
 
-## Setup
+## Stack
+
+- Next.js 14 (App Router) · TypeScript (strict)
+- Tailwind CSS
+- framer-motion (drag-to-swipe stack, modal transitions)
+- lucide-react (icons)
+- Inter + JetBrains Mono via `next/font/google`
+
+---
+
+## Get started
 
 ```bash
+git clone <this-repo-url> my-portfolio
+cd my-portfolio
 npm install
 npm run dev
 ```
 
-Then open http://localhost:3000.
-
-```bash
-# production build (verifies zero TypeScript errors)
-npm run build
-npm run start
-```
+Open http://localhost:3000.
 
 ---
 
-## Project images
+## Make it yours
 
-The five PNGs you provided in the repo root were converted to optimized JPGs (~85% quality) and dropped at:
+You only need to touch four things.
 
+### 1. Personal info, tagline, social links
+
+**`lib/projects.ts`** — bottom of the file:
+
+```ts
+export const SOCIAL_LINKS = {
+  github: "https://github.com/yourname",
+  linkedin: "https://www.linkedin.com/in/yourname/",
+  email: "mailto:you@example.com",
+};
 ```
-/public/images/mira.jpg
-/public/images/argo.jpg
-/public/images/facial-recognition.jpg
-/public/images/nfc-mouse.jpg
-/public/images/lfr.jpg
+
+**`app/page.tsx`** — the hero section. Replace:
+
+- The coordinate locator (latitude/longitude + city)
+- `ADARSH H PILLAI` → your name
+- The tagline line ("Building autonomous systems · …")
+- The 4-cell spec grid (FIELD / YEAR / FOCUS / STATUS)
+
+**`app/layout.tsx`** — page metadata (browser tab title, description, OpenGraph tags).
+
+### 2. Projects
+
+**`lib/projects.ts`** — replace the `projects` array. Each entry follows this shape:
+
+```ts
+{
+  id: 1,
+  title: "Your Project",
+  tag: "Category · Subcategory",
+  shortDescription: "One line shown on the card.",
+  fullDescription: "Full paragraph shown inside the detail modal.",
+  techStack: ["Tech 1", "Tech 2", "Tech 3"],
+  imageSrc: "/images/your-project.jpg",   // or "" to render the fallback tile
+  href: "https://github.com/...",          // or null for no link
+  ctaLabel: "View on GitHub",              // or null
+  status: "ongoing",                       // "ongoing" | "in-progress" | "completed"
+  fallbackHue: "deep-blue",                // "deep-blue" | "deep-purple" | "warm-amber" | "steel"
+  initials: "PR",                          // 2 letters shown on the fallback tile
+}
 ```
 
-If you ever want to swap them, drop new files at exactly those paths and `next/image` will pick them up.
+The first project in the array is the one that loads active in the card stack. Order matters — put your strongest project first.
 
-The sixth project — **ArUco VR Experience** — has no image yet. The card stack and modal will render an intentional fallback for it: a deep-purple panel with a subtle grid and the mono initials `AV`. To replace, drop a JPG at:
+`status: "ongoing"` shows a green pulsing **ONGOING** badge, `"in-progress"` shows an amber **IN PROGRESS** badge, `"completed"` shows nothing.
 
-```
-/public/images/aruco-placeholder.jpg
-```
+### 3. Project images
+
+Drop your images in `public/images/` matching the `imageSrc` paths from step 2.
+
+- Format: JPG (PNG works but is heavier)
+- Aspect ratio: roughly 16:10 looks best in the card and modal
+- File size: aim for under 1 MB each — `next/image` will optimize on top of that
+
+If a project has no image yet, set `imageSrc: ""` and a hue-coded fallback tile with the project's initials renders instead. Looks intentional, not broken.
+
+### 4. (Optional) Tweak the look
+
+- **Glass intensity** — `app/globals.css`. `.glass-pane` is heaviest (modal); `.glass-strip` is lighter (nav, footer). Tune `backdrop-filter: blur(...) saturate(...)` and the inset `box-shadow` rgba values.
+- **Background orb colors** — `components/ui/background-orbs.tsx`. Edit the `radial-gradient` rgba values to recolor. Two orbs is enough — don't add more.
+- **Fonts** — `app/layout.tsx`. Swap Inter / JetBrains Mono for any other `next/font/google` pair (Geist, Space Grotesk, etc.).
+- **Card stack geometry** — props on `<CardStack>` in `components/ui/showcase.tsx`: `cardWidth`, `cardHeight`, `spreadDeg`, `overlap`.
 
 ---
 
-## Linked repos
-
-The card stack pulls these external links from `lib/projects.ts`. Heads-up on which ones may need to be created:
-
-| Project                         | href                                                                  | status                                |
-|---------------------------------|-----------------------------------------------------------------------|---------------------------------------|
-| Project Mira                    | `https://github.com/Dreadnought-Robotics/mira`                        | Verify this org/repo actually exists. |
-| Project Argo                    | `null`                                                                | **No public link** — flagged in modal. Create the repo and update `lib/projects.ts` if you'd like. |
-| Facial Recognition Attendance   | Google Drive folder                                                   | Live.                                 |
-| NFC Mouse                       | `https://github.com/i-sonu/nfc-mouse`                                 | Verify.                               |
-| Line-Following Maze Solver      | `https://github.com/i-sonu/lfr-room-electricity-manager`              | Verify.                               |
-| ArUco VR Experience             | `null`                                                                | **No public link.** Update later.     |
-
-To update any link, edit the `href` and `ctaLabel` fields in `lib/projects.ts`.
-
----
-
-## Architecture
+## Project structure
 
 ```
 app/
-  layout.tsx              # Fonts (Geist, Geist Mono), metadata, viewport
-  page.tsx                # Hero + Showcase + Footer assembly
-  globals.css             # Engineered-glass utility classes (.glass-pane, .glass-strip, .glass-chip, .glass-button, .glass-circle, .glass-cta)
-
+  layout.tsx               metadata, fonts
+  page.tsx                 hero + showcase assembly
+  globals.css              glass utility classes
 components/ui/
-  card-stack.tsx          # 21st.dev CardStack — copied verbatim, do not modify
-  project-card.tsx        # Custom renderCard for desktop fan: image + tag chip + status badge
-  project-mobile-card.tsx # Mobile graceful fallback (vertical stack, no 3D fan)
-  project-detail-modal.tsx# Heavy-glass landscape modal (image left, content right)
-  project-fallback.tsx    # Hue-coded fallback tile when an image is missing
-  showcase.tsx            # Wires the modal state, swaps fan ↔ vertical list at md breakpoint
-  nav.tsx                 # Fixed glass top nav with social icons
-  footer.tsx              # Slim glass footer
-  background-orbs.tsx     # Two static deep-teal orbs (no animation per spec)
-
+  card-stack.tsx           3D fanned card stack (do not modify)
+  project-card.tsx         custom renderCard: tag chip + status badge
+  project-mobile-card.tsx  mobile fallback (vertical stack, no fan)
+  project-detail-modal.tsx heavy-glass landscape modal
+  project-fallback.tsx     hue-coded tile when an image is missing
+  showcase.tsx             wires the modal state, swaps fan ↔ vertical at md breakpoint
+  nav.tsx · footer.tsx · background-orbs.tsx
 lib/
-  projects.ts             # Project data + types + social links
-  utils.ts                # cn() class concatenator
+  projects.ts              project data, types, social links
+  utils.ts                 cn() class concatenator
 ```
 
-All glass styling lives in `app/globals.css` as `@layer components` classes. No backdrop-blur logic is duplicated across files.
+All glass styling lives in `app/globals.css` as `@layer components` classes — no `backdrop-blur` logic is duplicated across files.
 
 ---
 
-## Deploying to Vercel
+## Deploy
 
-1. Push this repo to GitHub.
-2. Go to https://vercel.com/new and import the repo.
-3. Framework: **Next.js** (auto-detected). No env vars required.
-4. Click **Deploy**.
+### Netlify (recommended for free hobby use)
 
-Vercel handles everything — image optimization, font subsetting, edge caching.
+1. Push your fork to GitHub.
+2. Netlify → **Add new site → Import an existing project → GitHub** → pick the repo.
+3. Build command and publish directory auto-detect for Next.js (`npm run build` / `.next`).
+4. Click **Deploy**. First build takes ~2 min; every push to `main` auto-redeploys after that.
+
+### Vercel
+
+1. Push your fork to GitHub.
+2. Vercel → **Add New → Project** → pick the repo.
+3. No env vars, no config. Click **Deploy**.
 
 ---
 
-## What was implemented vs. the spec
+## Build verification
 
-- ✅ Engineered Glass system — multi-layered translucency, inner gradient highlights on top edges, soft shadows, asymmetric bevel borders. Heavy on the modal, lighter on nav/footer.
-- ✅ Calm warm dark background (#0a0a0c → #14141a) with a single radial depth wash.
-- ✅ Two static deep teal-blue orbs (no animation).
-- ✅ Inter (headings + body) + JetBrains Mono (accent/coordinates) via `next/font/google`. Both are listed in the spec as acceptable choices; `Geist` was not exported by `next/font/google` in Next 14.2.16. Swap the imports in `app/layout.tsx` if you upgrade Next to a version that ships Geist.
-- ✅ CardStack component pasted verbatim into `components/ui/card-stack.tsx`.
-- ✅ `cardWidth=520`, `cardHeight=340`, `loop=true`, `showDots=true`, `autoAdvance=false`.
-- ✅ Custom renderCard with glass tag chip (top-left) + glass status badge with pulsing dot (top-right) for `ongoing`/`in-progress`. Dark gradient + title + 1-line description preserved.
-- ✅ Active card opens detail modal on tap; drag still swipes (movement-threshold detection).
-- ✅ Detail modal: heavy glass, landscape, image-left/content-right, ESC + backdrop-click + close-button to dismiss, framer-motion enter from `scale: 0.95, opacity: 0, y: 18`.
-- ✅ Mobile fallback: vertically stacked cards (no 3D fan).
-- ✅ All animations respect `prefers-reduced-motion`.
-- ✅ TypeScript strict mode. No `any` types in author code (the verbatim CardStack has one explicit `any` from the source — preserved per "do not modify" instruction).
-- ✅ Footer: copyright, "Chennai · IN", three social icons. No "made with ❤️".
+```bash
+npm run build      # production build — should finish with zero TypeScript errors
+npm run start      # serve the production bundle locally
+```
 
-## Customizing
-
-- **Glass intensity** — `app/globals.css`. Tune `backdrop-filter: blur(...) saturate(...)` and the `inset` `box-shadow` rgba values. The pane is heavier than the strip by design.
-- **Orb colors** — `components/ui/background-orbs.tsx`. Currently deep teal-blue family. Swap the `radial-gradient` rgba values to recolor.
-- **Project order** — reorder the `projects` array in `lib/projects.ts`. The first item is the initially active card.
-- **Add a project** — append a new `ProjectItem` to the array. Required fields are typed; the `fallbackHue` controls the placeholder color if the image isn't present yet.
+If the build fails on a fresh clone, the most common cause is `next/font/google` not reaching Google Fonts during the build. Check your network and rerun.
